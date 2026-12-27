@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Compras Réveillon 2026/2027</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:#0d1b2a;color:#f1f1f1;padding-bottom:90px}
+  header{background:linear-gradient(135deg,#1b263b,#415a77);padding:20px 16px;text-align:center;position:sticky;top:0;z-index:10;box-shadow:0 2px 10px #0008}
+  h1{font-size:1.3rem;color:#ffd166}
+  .sub{font-size:.85rem;opacity:.8;margin-top:4px}
+  .bar{background:#0d1b2a;border-radius:20px;height:12px;margin-top:12px;overflow:hidden}
+  .fill{background:linear-gradient(90deg,#ffd166,#06d6a0);height:100%;width:0;transition:.3s}
+  .count{font-size:.8rem;margin-top:6px}
+  section{margin:14px 12px;background:#1b263b;border-radius:14px;overflow:hidden}
+  h2{font-size:1rem;padding:14px 16px;background:#243b55;display:flex;justify-content:space-between;cursor:pointer}
+  h2 span{font-size:.8rem;color:#ffd166}
+  ul{list-style:none}
+  li{display:flex;align-items:center;gap:12px;padding:14px 16px;border-top:1px solid #ffffff10;cursor:pointer;user-select:none}
+  li input{width:24px;height:24px;accent-color:#06d6a0;flex-shrink:0;pointer-events:none}
+  li.done .txt{text-decoration:line-through;opacity:.45}
+  .txt small{display:block;font-size:.75rem;opacity:.7;margin-top:2px}
+  .note{margin:14px 12px;padding:12px 16px;background:#ffd16620;border-left:4px solid #ffd166;border-radius:8px;font-size:.85rem}
+  footer{position:fixed;bottom:0;left:0;right:0;background:#1b263b;padding:12px;display:flex;gap:10px;box-shadow:0 -2px 10px #0008}
+  button{flex:1;padding:14px;border:none;border-radius:10px;font-size:.95rem;font-weight:600}
+  #hide{background:#415a77;color:#fff}
+  #reset{background:#ef476f;color:#fff}
+  body.hidedone li.done{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎆 Compras do Réveillon 2026/2027</h1>
+  <div class="sub">Ceia de 31/12 • 8 convidados</div>
+  <div class="bar"><div class="fill" id="fill"></div></div>
+  <div class="count" id="count">0 de 0 itens</div>
+</header>
+<main id="list"></main>
+<div class="note">📌 Ao todo são <b>24 ovos (2 dúzias)</b>.<br>🧂 Sal e páprica: confira se já tem em casa.</div>
+<footer>
+  <button id="hide">👁️ Ocultar comprados</button>
+  <button id="reset">🔄 Zerar</button>
+</footer>
+<script>
+const data = {
+  "🥩 Açougue e peixaria":[
+    ["800 g de peito de frango"],["800 g de linguiça de pernil"],["800 g de lombo suíno"],
+    ["600 g de filé mignon"],["600 g de bacon em pedaço"],["1,5 kg de posta de salmão","4 porções"]],
+  "🧀 Frios e laticínios":[
+    ["250 g de provolone"],["250 g de queijo prato"],["250 g de parmesão"],
+    ["600 g de gorgonzola","300 g para a tábua + 300 g para o salmão e o Wellington"],
+    ["400 g de salaminho"],["3 potes de patês variados"],["1 dúzia de ovos","inclui os da torta"]],
+  "🥬 Hortifrúti":[
+    ["7 tomates"],["4 cebolas"],["2 cabeças de alho"],["3 pimentões","2 vermelhos e 1 amarelo"],
+    ["2 cenouras"],["5 bananas-nanicas"],["2 mangas"],["2 pés de alface e 1 maço de rúcula"],
+    ["Salsinha, manjericão e cebolinha","1 maço de cada"],["4 limões-sicilianos"],
+    ["2,5 kg de limão-taiti","para as caipirinhas"],["1 kg de uvas"],["12 ovos","para decorar a paella"]],
+  "🥫 Mercearia":[
+    ["2 kg de arroz parboilizado"],["500 g de cuscuz marroquino"],["300 g de farinha de mandioca"],
+    ["1 kg de batata palha"],["400 g de ervilha"],["4 pacotes de torradas"],
+    ["1 pacote de massa folhada de 1 kg","sem manteiga"],["400 g de azeitonas"],["400 g de castanhas"],
+    ["100 g de nozes"],["4 tabletes de caldo de galinha","para a paella"],
+    ["1 tablete de caldo de legumes","para o cuscuz da convidada"],["500 ml de azeite"],
+    ["Açafrão-da-terra e pimenta-do-reino"],["1 kg de açúcar","caipirinhas e torta"],
+    ["200 g de coco ralado","torta de coco"],["Farinha de trigo e óleo","torta de coco"],
+    ["600 ml de leite de coco","3 vidros de 200 ml: 400 ml para a torta + 200 ml para o creme de gorgonzola"],
+    ["2 L de sorvete"]],
+  "🍾 Bebidas":[
+    ["1 espumante brut","para o brinde"],["4 vinhos brancos ou rosés"],
+    ["48 latas de cerveja puro malte","4 fardos"],["3 L de suco de uva integral"],
+    ["4 refrigerantes de 2 L"],["1 L de vodka Smirnoff"],["15 kg de gelo","compre no dia 31"]],
+  "🧻 Apoio":[
+    ["Papel-manteiga e papel-alumínio"],["Guardanapos"],["Palitos para a tábua"]]
+};
+
+const KEY="reveillon2627", saved=JSON.parse(localStorage.getItem(KEY)||"{}"); const list=document.getElementById("list"); let total=0;
+
+for(const [cat,items] of Object.entries(data)){
+  const sec=document.createElement("section");
+  sec.innerHTML=`<h2>${cat} <span></span></h2><ul></ul>`;
+  const ul=sec.querySelector("ul");
+  items.forEach(([t,n],i)=>{
+    const id=cat+i; total++;
+    const li=document.createElement("li");
+    li.innerHTML=`<input type="checkbox"><div class="txt">${t}${n?`<small>${n}</small>`:""}</div>`;
+    if(saved[id]){li.classList.add("done");li.querySelector("input").checked=true}
+    li.onclick=()=>{
+      const on=li.classList.toggle("done");
+      li.querySelector("input").checked=on;
+      on?saved[id]=1:delete saved[id];
+      localStorage.setItem(KEY,JSON.stringify(saved)); update();
+    };
+    ul.appendChild(li);
+  });
+  sec.querySelector("h2").onclick=()=>ul.hidden=!ul.hidden;
+  list.appendChild(sec);
+}
+
+function update(){
+  document.querySelectorAll("section").forEach(s=>{
+    const a=s.querySelectorAll("li").length,d=s.querySelectorAll("li.done").length;
+    s.querySelector("h2 span").textContent=d===a?"✅ completo":`${d}/${a}`;
+  });
+  const d=Object.keys(saved).length;
+  document.getElementById("fill").style.width=(d/total*100)+"%";
+  document.getElementById("count").textContent=d===total?"🎉 Tudo comprado! Feliz Ano Novo!":`${d} de ${total} itens`;
+}
+
+document.getElementById("hide").onclick=e=>{
+  document.body.classList.toggle("hidedone");
+  e.target.textContent=document.body.classList.contains("hidedone")?"👁️ Mostrar todos":"👁️ Ocultar comprados";
+};
+document.getElementById("reset").onclick=()=>{
+  if(confirm("Desmarcar todos os itens?")){localStorage.removeItem(KEY);location.reload()}
+};
+update();
+</script>
+</body>
+</html>
